@@ -17,7 +17,19 @@ export const AccountResponse = Type.Object({
 
 export type AccountResponse = Static<typeof AccountResponse>
 
-export const AccountListResponse = Type.Array(AccountResponse)
+export const AccountListQuery = Type.Object({
+  page: Type.Optional(Type.Integer({ minimum: 1, default: 1 })),
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 100, default: 10 }))
+})
+
+export type AccountListQuery = Static<typeof AccountListQuery>
+
+export const AccountListResponse = Type.Object({
+  data: Type.Array(AccountResponse),
+  total: Type.Integer(),
+  page: Type.Integer(),
+  limit: Type.Integer()
+})
 
 export type AccountListResponse = Static<typeof AccountListResponse>
 

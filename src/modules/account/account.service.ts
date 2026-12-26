@@ -12,9 +12,14 @@ export class AccountService {
     this.accountRepository = accountRepository
   }
 
-  async list(userId: string): Promise<AccountListResponse> {
-    const accounts = await this.accountRepository.findByUser(userId)
-    return accounts.map(toResponse)
+  async list(userId: string, page = 1, limit = 10): Promise<AccountListResponse> {
+    const [accounts, total] = await this.accountRepository.findByUser(userId, page, limit)
+    return {
+      data: accounts.map(toResponse),
+      total,
+      page,
+      limit
+    }
   }
 
   async create(userId: string, createAccountRequest: CreateAccountRequest): Promise<AccountResponse> {

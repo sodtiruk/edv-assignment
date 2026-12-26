@@ -9,8 +9,13 @@ export class AccountRepository {
     this.accounts = dataSource.getRepository(AccountEntity)
   }
 
-  async findByUser(userId: string) {
-    return this.accounts.find({ where: { userId }, order: { id: 'ASC' } })
+  async findByUser(userId: string, page: number, limit: number) {
+    return this.accounts.findAndCount({
+      where: { userId },
+      order: { id: 'ASC' },
+      skip: (page - 1) * limit,
+      take: limit
+    })
   }
 
   async findByIdAndUser(id: string, userId: string) {

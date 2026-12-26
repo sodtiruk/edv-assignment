@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { AccountParams, CreateAccountRequest } from "./account.schema.ts";
+import type { AccountListQuery, AccountParams, CreateAccountRequest } from "./account.schema.ts";
 import type { AccountService } from "./account.service.ts";
 import type { Cradle } from "@fastify/awilix";
 
@@ -12,11 +12,13 @@ export class AccountController {
   }
 
   list = async (
-    request: FastifyRequest,
+    request: FastifyRequest<{ Querystring: AccountListQuery }>,
     reply: FastifyReply
   ) => {
     const userId = request.user.sub
-    return reply.code(200).send(await this.accountService.list(userId))
+    const page = request.query.page ?? 1
+    const limit = request.query.limit ?? 10
+    return reply.code(200).send(await this.accountService.list(userId, page, limit))
   }
 
   create = async (

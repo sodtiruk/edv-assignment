@@ -1,4 +1,4 @@
-import { AccountListResponse, AccountParams, AccountResponse, CreateAccountRequest } from './account.schema.ts';
+import { AccountListQuery, AccountListResponse, AccountParams, AccountResponse, CreateAccountRequest } from './account.schema.ts';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { diContainer } from '@fastify/awilix';
 import { asClass } from 'awilix';
@@ -27,7 +27,7 @@ export const accountRoutes: FastifyPluginAsyncTypebox = async (app) => {
   // ดูบัญชีทั้งหมดของผู้ใช้ที่ล็อกอินอยู่
   app.get('/', {
     onRequest: [app.authenticate],
-    schema: { response: { 200: AccountListResponse } }
+    schema: { querystring: AccountListQuery, response: { 200: AccountListResponse } }
   }, controller.list);
 
   // เปิดบัญชีผู้ใช้ใหม่
