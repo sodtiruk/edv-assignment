@@ -13,7 +13,10 @@ const dataSource = new DataSource({
   type: 'mysql',
   url: process.env.DATABASE_URL,
   entities: [UserEntity, AccountEntity],
-  synchronize: false // สร้างตารางด้วย SQL ของคุณแล้ว
+  synchronize: false, // สร้างตารางด้วย SQL ของคุณแล้ว
+  extra: {
+    allowPublicKeyRetrieval: true, 
+  },
 })
 
 export default fp(async (app) => {
