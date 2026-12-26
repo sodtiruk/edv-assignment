@@ -1,6 +1,7 @@
 import fp from 'fastify-plugin'
 import { DataSource } from "typeorm";
 import { UserEntity } from "../modules/users/user.entity.ts";
+import { AccountEntity } from "../modules/account/account.entity.ts";
 import { diContainer } from '@fastify/awilix';
 import { asValue } from 'awilix';
 
@@ -11,7 +12,7 @@ declare module '@fastify/awilix' {
 const dataSource = new DataSource({
   type: 'mysql',
   url: process.env.DATABASE_URL,
-  entities: [UserEntity],
+  entities: [UserEntity, AccountEntity],
   synchronize: false // สร้างตารางด้วย SQL ของคุณแล้ว
 })
 
