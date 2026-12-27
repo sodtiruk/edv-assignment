@@ -82,5 +82,6 @@ docker compose up --build
 | DELETE | /categories/:id | ปิดประเภท (soft delete) |
 | GET | /transactions | รายการธุรกรรม (paginated) |
 | POST | /transactions | สร้างธุรกรรม |
+| GET | /transactions/summary | สรุปรายรับ/รายจ่าย (query: year, month, category_id, account_id) |
 | DELETE | /transactions/:id | ลบธุรกรรม |
 
