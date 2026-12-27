@@ -41,7 +41,10 @@ CREATE TABLE IF NOT EXISTS transactions (
     account_id BIGINT NOT NULL,
     category_id BIGINT NOT NULL,
     amount DECIMAL(12,2) NOT NULL CHECK (amount > 0),
+
+    -- transaction date คือ วันที่เงินเข้าหรือออกจริง ซึ่งผู้ใช้เลือกเองตอนเพิ่มรายการ
     txn_date DATE NOT NULL,
+    
     note VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
