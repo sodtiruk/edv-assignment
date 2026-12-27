@@ -5,12 +5,14 @@ import { diContainer } from '@fastify/awilix';
 import { asClass } from 'awilix';
 import { AuthenController } from "./authen.controller.js";
 import { AuthenRepository } from "./authen.repository.js";
+import { CategoryRepository } from "../category/category.repository.js";
 
 declare module '@fastify/awilix' {
   interface Cradle {
     authenController: AuthenController;
     authenService: AuthenService; 
     authenRepository: AuthenRepository;
+    categoryRepository: CategoryRepository;
   }
 }
 
@@ -19,7 +21,8 @@ export const authenRoutes: FastifyPluginAsyncTypebox = async (app) => {
   diContainer.register({
     authenController: asClass(AuthenController).singleton(),
     authenService: asClass(AuthenService).singleton(),
-    authenRepository: asClass(AuthenRepository).singleton()
+    authenRepository: asClass(AuthenRepository).singleton(),
+    categoryRepository: asClass(CategoryRepository).singleton()
   })
 
   const controller = diContainer.resolve<AuthenController>('authenController');
