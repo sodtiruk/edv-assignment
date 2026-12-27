@@ -6,6 +6,7 @@ import { transactionRoutes } from './modules/transaction/transaction.routes.ts';
 import errorHandler from './plugins/error-handler.ts';
 import db from './plugins/db.ts';
 import jwt from './plugins/jwt.ts';
+import container from './plugins/container.ts';
 
 export function buildApp() {
   const app = Fastify({ logger: true });
@@ -13,6 +14,7 @@ export function buildApp() {
   app.register(errorHandler);
   app.register(db);
   app.register(jwt);
+  app.register(container);
   app.get('/health', async () => ({ status: 'ok' }));
   app.register(authenRoutes, { prefix: '/authen' });
   app.register(accountRoutes, { prefix: '/accounts' });
