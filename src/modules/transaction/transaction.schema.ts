@@ -44,3 +44,42 @@ export const TransactionParams = Type.Object({
 })
 
 export type TransactionParams = Static<typeof TransactionParams>
+
+export const SummaryQuery = Type.Object({
+  year: Type.Integer({ minimum: 2000, maximum: 2100 }),
+  month: Type.Integer({ minimum: 1, maximum: 12 }),
+  category_id: Type.Optional(Type.String()),
+  account_id: Type.Optional(Type.String())
+})
+
+export type SummaryQuery = Static<typeof SummaryQuery>
+
+export const SummaryResponse = Type.Object({
+  period: Type.Object({
+    start: Type.String({ format: 'date' }),
+    end: Type.String({ format: 'date' })
+  }),
+  filters: Type.Object({
+    category_id: Type.Union([Type.Integer(), Type.Null()]),
+    account_id: Type.Union([Type.Integer(), Type.Null()])
+  }),
+  totals: Type.Object({
+    income: Type.Number(),
+    expense: Type.Number(),
+    net: Type.Number()
+  }),
+  by_category: Type.Array(Type.Object({
+    category_id: Type.Integer(),
+    name: Type.String(),
+    type: Type.Union([Type.Literal('income'), Type.Literal('expense')]),
+    total: Type.Number()
+  })),
+  by_account: Type.Array(Type.Object({
+    account_id: Type.Integer(),
+    name: Type.String(),
+    income: Type.Number(),
+    expense: Type.Number()
+  }))
+})
+
+export type SummaryResponse = Static<typeof SummaryResponse>

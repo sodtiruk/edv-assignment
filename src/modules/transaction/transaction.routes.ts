@@ -1,4 +1,4 @@
-import { TransactionListQuery, TransactionListResponse, TransactionParams, TransactionResponse, CreateTransactionRequest } from './transaction.schema.ts';
+import { TransactionListQuery, TransactionListResponse, TransactionParams, TransactionResponse, CreateTransactionRequest, SummaryQuery, SummaryResponse } from './transaction.schema.ts';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { diContainer } from '@fastify/awilix';
 import { TransactionController } from './transaction.controller.ts';
@@ -6,6 +6,12 @@ import { TransactionController } from './transaction.controller.ts';
 export const transactionRoutes: FastifyPluginAsyncTypebox = async (app) => {
 
   const controller = diContainer.resolve<TransactionController>('transactionController');
+
+  // สรุปรายรับ/รายจ่ายตามช่วงเวลา
+  app.get('/summary', {
+    onRequest: [app.authenticate],
+    schema: { querystring: SummaryQuery, response: { 200: SummaryResponse } }
+  }, controller.summary);
 
   // ดู transactions ทั้งหมดของผู้ใช้ที่ล็อกอินอยู่ (paginated)
   app.get('/', {

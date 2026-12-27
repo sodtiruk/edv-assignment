@@ -1,5 +1,6 @@
 import type { Cradle } from "@fastify/awilix"
 import type { Repository } from "typeorm"
+import { Between } from "typeorm"
 import { TransactionEntity, type Transaction } from "./transaction.entity.ts"
 
 export class TransactionRepository {
@@ -30,5 +31,12 @@ export class TransactionRepository {
 
   async remove(id: string, userId: string) {
     await this.transactions.delete({ id, userId })
+  }
+
+  async findByUserAndPeriod(userId: string, start: string, end: string, categoryId?: string, accountId?: string) {
+    const where: Record<string, unknown> = { userId, txnDate: Between(start, end) }
+    if (categoryId) where.categoryId = categoryId
+    if (accountId) where.accountId = accountId
+    return this.transactions.find({ where, order: { txnDate: 'ASC' } })
   }
 }

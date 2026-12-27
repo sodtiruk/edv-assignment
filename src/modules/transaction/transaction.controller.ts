@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { TransactionListQuery, TransactionParams, CreateTransactionRequest } from "./transaction.schema.ts";
+import type { TransactionListQuery, TransactionParams, CreateTransactionRequest, SummaryQuery } from "./transaction.schema.ts";
 import type { TransactionService } from "./transaction.service.ts";
 import type { Cradle } from "@fastify/awilix";
 
@@ -36,6 +36,15 @@ export class TransactionController {
     const userId = request.user.sub
     await this.transactionService.delete(userId, request.params.id)
     return reply.code(204).send()
+  }
+
+  summary = async (
+    request: FastifyRequest<{ Querystring: SummaryQuery }>,
+    reply: FastifyReply
+  ) => {
+    const userId = request.user.sub
+    const result = await this.transactionService.summary(userId, request.query)
+    return reply.code(200).send(result)
   }
 
 }

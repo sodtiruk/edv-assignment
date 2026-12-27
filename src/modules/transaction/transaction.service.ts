@@ -6,7 +6,7 @@ import type { TransactionRepository } from "./transaction.repository.ts"
 import type { AccountRepository } from "../account/account.repository.ts"
 import type { CategoryRepository } from "../category/category.repository.ts"
 import type { Transaction } from "./transaction.entity.ts"
-import type { TransactionListResponse, TransactionResponse, CreateTransactionRequest } from "./transaction.schema.ts"
+import type { TransactionListResponse, TransactionResponse, CreateTransactionRequest, SummaryQuery, SummaryResponse } from "./transaction.schema.ts"
 
 export class TransactionService {
 
@@ -56,6 +56,96 @@ export class TransactionService {
     if (!transaction) throw new TransactionNotFound()
 
     await this.transactionRepository.remove(id, userId)
+  }
+
+  async summary(
+    userId: string,
+    query: SummaryQuery
+  ): Promise<SummaryResponse> {
+    const { year, month } = query
+    const categoryId = query.category_id && query.category_id.trim() !== '' ? query.category_id.trim() : null
+    const accountId = query.account_id && query.account_id.trim() !== '' ? query.account_id.trim() : null
+
+    const start = `${year}-${String(month).padStart(2, '0')}-01`
+    const lastDay = new Date(year, month, 0).getDate()
+    const end = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+
+    const transactions = await this.transactionRepository.findByUserAndPeriod(
+      userId,
+      start,
+      end,
+      categoryId ?? undefined,
+      accountId ?? undefined
+    )
+
+    const [categories] = await this.categoryRepository.findByUser(userId, 1, 1000)
+    const [accounts] = await this.accountRepository.findByUser(userId, 1, 1000)
+
+    const categoryMap = new Map(categories.map((c) => [c.id, c]))
+    const accountMap = new Map(accounts.map((a) => [a.id, a]))
+
+    let income = 0
+    let expense = 0
+    const byCategoryMap = new Map<string, number>()
+    const byAccountMap = new Map<string, { income: number; expense: number }>()
+
+    for (const transaction of transactions) {
+      const amount = Number(transaction.amount)
+      const category = categoryMap.get(transaction.categoryId)
+      const type = category?.type
+
+      if (type === 'income') income += amount
+      else if (type === 'expense') expense += amount
+
+      byCategoryMap.set(
+        transaction.categoryId,
+        (byCategoryMap.get(transaction.categoryId) ?? 0) + amount
+      )
+
+      const accountAgg = byAccountMap.get(transaction.accountId) ?? { income: 0, expense: 0 }
+      if (type === 'income') accountAgg.income += amount
+      else if (type === 'expense') accountAgg.expense += amount
+      byAccountMap.set(transaction.accountId, accountAgg)
+    }
+
+    const by_category = Array.from(byCategoryMap.entries())
+      .map(([id, total]) => {
+        const category = categoryMap.get(id)
+        return {
+          category_id: Number(id),
+          name: category?.name ?? '',
+          type: (category?.type ?? 'expense') as 'income' | 'expense',
+          total: Number(total.toFixed(2))
+        }
+      })
+      .sort((a, b) => b.total - a.total)
+
+    const by_account = Array.from(byAccountMap.entries())
+      .map(([id, value]) => {
+        const account = accountMap.get(id)
+        return {
+          account_id: Number(id),
+          name: account?.name ?? '',
+          income: Number(value.income.toFixed(2)),
+          expense: Number(value.expense.toFixed(2))
+        }
+      })
+      .sort((a, b) => a.account_id - b.account_id)
+
+    return {
+      period: { start, end },
+      filters: {
+        category_id: categoryId ? Number(categoryId) : null,
+        account_id: accountId ? Number(accountId) : null
+      },
+      totals: {
+        income: Number(income.toFixed(2)),
+        expense: Number(expense.toFixed(2)),
+        net: Number((income - expense).toFixed(2))
+      },
+      by_category,
+      by_account
+    }
   }
 }
 
