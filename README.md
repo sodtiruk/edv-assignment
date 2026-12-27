@@ -84,20 +84,3 @@ docker compose up --build
 | POST | /transactions | สร้างธุรกรรม |
 | DELETE | /transactions/:id | ลบธุรกรรม |
 
-## สิ่งที่จะพัฒนาต่อ
-
-- เพิ่ม unit/integration tests
-- เพิ่ม refresh token และ logout
-- เพิ่ม update (PUT/PATCH) สำหรับ account/category/transaction
-- เพิ่ม filter/search/sort ใน list endpoints
-- เพิ่ม summary/report (ยอดคงเหลือ, สรุปรายรับ-รายจ่าย)
-- รองรับหลายสกุลเงินหรือการแปลงค่า
-- เพิ่ม role/permission (admin)
-- เพิ่ม rate limiting และ logging/monitoring
-- migration แทน synchronize สำหรับ production
-- ย้าย secrets ไป secret manager
-
-## หมายเหตุ
-
-- ยังไม่มี test suite
-- server ยังไม่ได้ทดสอบ end-to-end กับ DB จริงใน repo นี้; ใช้ `requests.http` สำหรับ manual test
