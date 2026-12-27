@@ -1,6 +1,7 @@
 import type { Cradle } from "@fastify/awilix";
 import { EmailTaken, InvalidCredentials } from "./authen.error.ts";
 import type { AuthenRepository } from "./authen.repository.ts";
+import type { CategoryRepository } from "../category/category.repository.ts";
 import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from "./authen.schema.ts";
 import argon2 from 'argon2'
 import jwt from "../../plugins/jwt.ts";
@@ -9,10 +10,12 @@ import type { JWT } from "@fastify/jwt";
 export class AuthenService {
 
   private readonly authenRepository: AuthenRepository
+  private readonly categoryRepository: CategoryRepository
   private readonly jwt: JWT
 
-  constructor({ authenRepository, jwt }: Cradle) {
+  constructor({ authenRepository, categoryRepository, jwt }: Cradle) {
     this.authenRepository = authenRepository
+    this.categoryRepository = categoryRepository
     this.jwt = jwt
   }
 
@@ -24,10 +27,25 @@ export class AuthenService {
     const passwordHash = await argon2.hash(password);
 
     try {
-      await this.authenRepository.insert({ 
+      const userId = await this.authenRepository.insert({ 
         email, 
         password: passwordHash 
       });
+
+      // เพิ่มประเภทพื้นฐานให้ user ใหม่ทุกคน
+      const defaultCategories = [
+        { name: 'ค่าอาหาร', type: 'expense' as const },
+        { name: 'ค่าเดินทาง', type: 'expense' as const },
+        { name: 'ค่าที่พัก', type: 'expense' as const },
+        { name: 'เงินเดือน', type: 'income' as const },
+        { name: 'รายได้อื่น', type: 'income' as const },
+      ]
+
+      await Promise.all(
+        defaultCategories.map((category) =>
+          this.categoryRepository.insert({ userId, name: category.name, type: category.type })
+        )
+      )
 
     } catch (error) {
       throw new Error('Failed to register user');

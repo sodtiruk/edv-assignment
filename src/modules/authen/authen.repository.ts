@@ -13,7 +13,8 @@ export class AuthenRepository {
     return this.users.findOneBy({ email })
   }
 
-  async insert(data: Pick<User, 'email' | 'password'>) {
-    await this.users.insert(data)
+  async insert(data: Pick<User, 'email' | 'password'>): Promise<string> {
+    const result = await this.users.insert(data)
+    return String(result.identifiers[0].id)
   }
 }
