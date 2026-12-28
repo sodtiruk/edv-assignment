@@ -1,6 +1,8 @@
 import fp from 'fastify-plugin'
 import { diContainer } from '@fastify/awilix'
 import { asClass } from 'awilix'
+import type { DataSource } from 'typeorm'
+import type { JWT } from '@fastify/jwt'
 
 import { AuthenController } from '../modules/authen/authen.controller.ts'
 import { AuthenService } from '../modules/authen/authen.service.ts'
@@ -28,6 +30,9 @@ import { AttachmentRepository } from '../modules/attachment/attachment.repositor
 
 declare module '@fastify/awilix' {
   interface Cradle {
+    dataSource: DataSource
+    jwt: JWT
+
     authenController: AuthenController
     authenService: AuthenService
     authenRepository: AuthenRepository

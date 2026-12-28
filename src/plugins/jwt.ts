@@ -1,12 +1,8 @@
 import fp from 'fastify-plugin'
-import fastifyJwt, { type JWT } from '@fastify/jwt'
+import fastifyJwt from '@fastify/jwt'
 import { diContainer } from '@fastify/awilix'
 import { asValue } from 'awilix'
 import type { FastifyRequest } from 'fastify'
-
-declare module '@fastify/awilix' {
-  interface Cradle { jwt: JWT }
-}
 
 declare module 'fastify' {
   interface FastifyInstance {

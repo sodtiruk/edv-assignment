@@ -9,10 +9,6 @@ import { AttachmentEntity } from "../modules/attachment/attachment.entity.ts";
 import { diContainer } from '@fastify/awilix';
 import { asValue } from 'awilix';
 
-declare module '@fastify/awilix' {
-  interface Cradle { dataSource: DataSource }
-}
-
 const dataSource = new DataSource({
   type: 'mysql',
   url: process.env.DATABASE_URL,
