@@ -1,3 +1,5 @@
+SET NAMES utf8mb4; -- สำหรับรองรับภาษาไทยและอีโมจิ
+
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -55,8 +57,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     FOREIGN KEY (category_id, user_id) REFERENCES categories(id, user_id)
 );
 
-CREATE TABLE censor_words (
-    word       TEXT PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS censor_words (
+    word       VARCHAR(255) PRIMARY KEY,
     is_allowed BOOLEAN NOT NULL DEFAULT false -- false = คำหยาบ, true = คำยกเว้น
 );
 
