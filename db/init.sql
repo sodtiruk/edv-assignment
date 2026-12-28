@@ -59,3 +59,15 @@ CREATE TABLE censor_words (
     word       TEXT PRIMARY KEY,
     is_allowed BOOLEAN NOT NULL DEFAULT false -- false = คำหยาบ, true = คำยกเว้น
 );
+
+INSERT INTO censor_words (word, is_allowed) VALUES
+    ('damn', false),
+    ('fuck', false),
+    ('shit', false),
+    ('bitch', false),
+    ('asshole', false),
+    ('เหี้ย', false),
+    ('สัส', false),
+    ('ควย', false),
+    ('เย็ด', false),
+    ('ระยำ', false);
