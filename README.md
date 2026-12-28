@@ -16,7 +16,7 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 
 ## แนวคิดหลัก
 
-- **Module-based**: แยกโค้ดเป็น module ตามโดเมน (authen, account, category, transaction, users) แต่ละ module มี entity, schema, repository, service, controller, routes
+- **Module-based**: แยกโค้ดเป็น module ตามโดเมน (authen, users, account, category, transaction, censor) แต่ละ module มี entity, schema, repository, service, controller, routes
 - **Layered architecture**: route → controller → service → repository → database
 - **Dependency Injection**: ใช้ awilix ผ่าน `@fastify/awilix` ลงทะเบียนแบบ singleton ใน plugin `src/plugins/container.ts`
 - **Validation**: ใช้ TypeBox schema ผ่าน `@fastify/type-provider-typebox`
@@ -30,12 +30,13 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 - Module authen: register, login, /me
 - Module account: GET list (paginated), POST create, DELETE soft delete
 - Module category: GET list (paginated), POST create, DELETE soft delete
-- Module transaction: GET list (paginated), POST create (ownership check), DELETE hard delete
+- Module transaction: GET list (paginated), POST create (ownership check, censor note), DELETE hard delete
+- Module censor: โหลดคำหยาบจากตาราง `censor_words` และเซ็นเซอร์ note ตอนสร้าง transaction
 - JWT authentication (Bearer token)
 - Dockerfile (multi-stage) + docker-compose (app + MySQL)
 - TypeORM EntitySchema + MySQL
 - Error handler กลาง
-- requests.http ตัวอย่าง request
+- Seed data คำหยาบใน `db/init.sql` (ตาราง `censor_words`)
 
 ## โครงสร้างหลัก
 
@@ -50,13 +51,14 @@ src/
     account/
     category/
     transaction/
+    censor/
 ```
 
 ## การรัน
 
 ### แบบ local
 
-1. คัดลอก `.env.example` เป็น `.env` (ตั้ง `DATABASE_URL`, `JWT_SECRET`)
+1. สร้างไฟล์ `.env` (ตั้ง `PORT`, `JWT_SECRET`, `DATABASE_URL`)
 2. ติดตั้ง dependencies: `npm install`
 3. รัน MySQL แล้ว import `db/init.sql`
 4. รัน dev: `npm run dev`
