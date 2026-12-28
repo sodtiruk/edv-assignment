@@ -18,6 +18,8 @@ import { TransactionController } from '../modules/transaction/transaction.contro
 import { TransactionService } from '../modules/transaction/transaction.service.ts'
 import { TransactionRepository } from '../modules/transaction/transaction.repository.ts'
 
+import { CensorWordRepository } from '../modules/censor/censor.repository.ts'
+
 declare module '@fastify/awilix' {
   interface Cradle {
     authenController: AuthenController
@@ -35,6 +37,8 @@ declare module '@fastify/awilix' {
     transactionController: TransactionController
     transactionService: TransactionService
     transactionRepository: TransactionRepository
+
+    censorWordRepository: CensorWordRepository
   }
 }
 
@@ -55,5 +59,7 @@ export default fp(async () => {
     transactionController: asClass(TransactionController).singleton(),
     transactionService: asClass(TransactionService).singleton(),
     transactionRepository: asClass(TransactionRepository).singleton(),
+
+    censorWordRepository: asClass(CensorWordRepository).singleton(),
   })
 })

@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS transactions (
 
     -- transaction date คือ วันที่เงินเข้าหรือออกจริง ซึ่งผู้ใช้เลือกเองตอนเพิ่มรายการ
     txn_date DATE NOT NULL,
-    
+
     note VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -53,4 +53,9 @@ CREATE TABLE IF NOT EXISTS transactions (
     -- กันไม่ให้ใช้บัญชีหรือประเภทของผู้ใช้คนอื่น
     FOREIGN KEY (account_id, user_id) REFERENCES accounts(id, user_id),
     FOREIGN KEY (category_id, user_id) REFERENCES categories(id, user_id)
+);
+
+CREATE TABLE censor_words (
+    word       TEXT PRIMARY KEY,
+    is_allowed BOOLEAN NOT NULL DEFAULT false -- false = คำหยาบ, true = คำยกเว้น
 );

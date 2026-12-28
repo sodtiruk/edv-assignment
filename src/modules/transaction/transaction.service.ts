@@ -5,6 +5,7 @@ import { CategoryNotFound } from "../category/category.error.ts"
 import type { TransactionRepository } from "./transaction.repository.ts"
 import type { AccountRepository } from "../account/account.repository.ts"
 import type { CategoryRepository } from "../category/category.repository.ts"
+import type { CensorWordRepository } from "../censor/censor.repository.ts"
 import type { Transaction } from "./transaction.entity.ts"
 import type { TransactionListResponse, TransactionResponse, CreateTransactionRequest, SummaryQuery, SummaryResponse } from "./transaction.schema.ts"
 
@@ -13,11 +14,13 @@ export class TransactionService {
   private readonly transactionRepository: TransactionRepository
   private readonly accountRepository: AccountRepository
   private readonly categoryRepository: CategoryRepository
+  private readonly censorWordRepository: CensorWordRepository
 
-  constructor({ transactionRepository, accountRepository, categoryRepository }: Cradle) {
+  constructor({ transactionRepository, accountRepository, categoryRepository, censorWordRepository }: Cradle) {
     this.transactionRepository = transactionRepository
     this.accountRepository = accountRepository
     this.categoryRepository = categoryRepository
+    this.censorWordRepository = censorWordRepository
   }
 
   async list(userId: string, page = 1, limit = 10): Promise<TransactionListResponse> {
@@ -39,13 +42,16 @@ export class TransactionService {
     const category = await this.categoryRepository.findByIdAndUser(categoryId, userId)
     if (!category) throw new CategoryNotFound()
 
+    const blockedWords = await this.censorWordRepository.findBlocked()
+    const censoredNote = note ? censorText(note, blockedWords) : null
+
     const transaction = await this.transactionRepository.insert({
       userId,
       accountId,
       categoryId,
       amount: String(amount),
       txnDate,
-      note: note ?? null
+      note: censoredNote
     })
     if (!transaction) throw new Error('Transaction not found after insert')
     return toResponse(transaction)
@@ -160,6 +166,20 @@ function toResponse(transaction: Transaction): TransactionResponse {
     createdAt: new Date(transaction.createdAt).toISOString(),
     updatedAt: new Date(transaction.updatedAt).toISOString()
   }
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function censorText(text: string, blockedWords: string[]): string {
+  let result = text
+  for (const word of blockedWords) {
+    if (word.trim() === '') continue
+    const regex = new RegExp(escapeRegExp(word), 'gi')
+    result = result.replace(regex, '*'.repeat(word.length))
+  }
+  return result
 }
 
 function toDateOnly(value: Date | string): string {
