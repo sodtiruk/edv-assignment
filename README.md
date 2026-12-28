@@ -77,6 +77,14 @@ src/
 docker compose up --build
 ```
 
+## ภาษา (i18n)
+
+ทุก response ที่เป็น error (และ response ที่มี field `message`) จะตอบเป็นภาษาตาม header:
+
+- `Accept-Language: th` หรือ `en`
+- หรือ `X-Language: th` / `en`
+- ถ้าไม่ส่ง จะใช้ `en` (ค่าเริ่มต้น)
+
 ## Endpoints (ต้อง Bearer token ยกเว้น authen)
 
 | Method | Path | คำอธิบาย |

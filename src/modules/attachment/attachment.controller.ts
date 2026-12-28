@@ -3,6 +3,7 @@ import type { AttachmentListQuery, AttachmentParams, AttachmentTransactionParams
 import type { AttachmentService } from "./attachment.service.ts"
 import type { Cradle } from "@fastify/awilix"
 import { createReadStream } from "node:fs"
+import { detectLang, t } from "../../i18n.ts"
 
 export class AttachmentController {
 
@@ -29,7 +30,8 @@ export class AttachmentController {
     const userId = request.user.sub
     const file = await request.file()
     if (!file) {
-      return reply.code(400).send({ code: 'ATTACHMENT_EMPTY', message: 'No file uploaded' })
+      const lang = detectLang(request.headers as Record<string, unknown>)
+      return reply.code(400).send({ code: 'ATTACHMENT_EMPTY', message: t(lang, 'ATTACHMENT_EMPTY') })
     }
 
     const buffer = await file.toBuffer()
