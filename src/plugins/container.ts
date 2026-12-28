@@ -20,6 +20,10 @@ import { TransactionRepository } from '../modules/transaction/transaction.reposi
 
 import { CensorWordRepository } from '../modules/censor/censor.repository.ts'
 
+import { AttachmentController } from '../modules/attachment/attachment.controller.ts'
+import { AttachmentService } from '../modules/attachment/attachment.service.ts'
+import { AttachmentRepository } from '../modules/attachment/attachment.repository.ts'
+
 declare module '@fastify/awilix' {
   interface Cradle {
     authenController: AuthenController
@@ -39,6 +43,10 @@ declare module '@fastify/awilix' {
     transactionRepository: TransactionRepository
 
     censorWordRepository: CensorWordRepository
+
+    attachmentController: AttachmentController
+    attachmentService: AttachmentService
+    attachmentRepository: AttachmentRepository
   }
 }
 
@@ -61,5 +69,9 @@ export default fp(async () => {
     transactionRepository: asClass(TransactionRepository).singleton(),
 
     censorWordRepository: asClass(CensorWordRepository).singleton(),
+
+    attachmentController: asClass(AttachmentController).singleton(),
+    attachmentService: asClass(AttachmentService).singleton(),
+    attachmentRepository: asClass(AttachmentRepository).singleton(),
   })
 })

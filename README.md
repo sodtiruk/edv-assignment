@@ -32,6 +32,7 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 - Module category: GET list (paginated), POST create, DELETE soft delete
 - Module transaction: GET list (paginated), POST create (ownership check, censor note), DELETE hard delete
 - Module censor: โหลดคำหยาบจากตาราง `censor_words` และเซ็นเซอร์ note ตอนสร้าง transaction
+- Module attachment: อัปโหลด/ดู/ลบรูปแนบของ transaction (เก็บไฟล์ในโฟลเดอร์ `uploads/`)
 - JWT authentication (Bearer token)
 - Dockerfile (multi-stage) + docker-compose (app + MySQL)
 - TypeORM EntitySchema + MySQL
@@ -52,6 +53,7 @@ src/
     category/
     transaction/
     censor/
+    attachment/
 ```
 
 ## การรัน
@@ -86,4 +88,8 @@ docker compose up --build
 | POST | /transactions | สร้างธุรกรรม |
 | GET | /transactions/summary | สรุปรายรับ/รายจ่าย (query: year, month, category_id, account_id) |
 | DELETE | /transactions/:id | ลบธุรกรรม |
+| POST | /transactions/:id/attachments | อัปโหลดรูปแนบ (multipart/form-data, field `file`, JPEG/PNG, สูงสุด 5MB) |
+| GET | /transactions/:id/attachments | รายการไฟล์แนบ (paginated) |
+| GET | /attachments/:id/file | เปิดดูรูปแนบ |
+| DELETE | /attachments/:id | ลบรูปแนบ |
 

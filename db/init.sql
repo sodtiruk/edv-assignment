@@ -73,3 +73,15 @@ INSERT INTO censor_words (word, is_allowed) VALUES
     ('ควย', false),
     ('เย็ด', false),
     ('ระยำ', false);
+
+CREATE TABLE IF NOT EXISTS attachments (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    transaction_id BIGINT NOT NULL,
+    storage_key    VARCHAR(500) NOT NULL UNIQUE,      -- path ใน object storage
+    mime_type      VARCHAR(20) NOT NULL,
+    size_bytes     INT NOT NULL,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
+    CHECK (mime_type IN ('image/jpeg','image/png')),
+    CHECK (size_bytes > 0)
+);
