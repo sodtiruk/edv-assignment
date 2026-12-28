@@ -18,6 +18,8 @@ import { TransactionController } from '../modules/transaction/transaction.contro
 import { TransactionService } from '../modules/transaction/transaction.service.ts'
 import { TransactionRepository } from '../modules/transaction/transaction.repository.ts'
 
+import { CensorWordController } from '../modules/censor/censor.controller.ts'
+import { CensorWordService } from '../modules/censor/censor.service.ts'
 import { CensorWordRepository } from '../modules/censor/censor.repository.ts'
 
 import { AttachmentController } from '../modules/attachment/attachment.controller.ts'
@@ -42,6 +44,8 @@ declare module '@fastify/awilix' {
     transactionService: TransactionService
     transactionRepository: TransactionRepository
 
+    censorWordController: CensorWordController
+    censorWordService: CensorWordService
     censorWordRepository: CensorWordRepository
 
     attachmentController: AttachmentController
@@ -68,6 +72,8 @@ export default fp(async () => {
     transactionService: asClass(TransactionService).singleton(),
     transactionRepository: asClass(TransactionRepository).singleton(),
 
+    censorWordController: asClass(CensorWordController).singleton(),
+    censorWordService: asClass(CensorWordService).singleton(),
     censorWordRepository: asClass(CensorWordRepository).singleton(),
 
     attachmentController: asClass(AttachmentController).singleton(),

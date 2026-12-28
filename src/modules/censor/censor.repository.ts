@@ -13,4 +13,25 @@ export class CensorWordRepository {
     const rows = await this.words.find({ where: { isAllowed: false } })
     return rows.map((row) => row.word).filter((word) => word.trim() !== '')
   }
+
+  async findAll(page: number, limit: number) {
+    return this.words.findAndCount({
+      order: { word: 'ASC' },
+      skip: (page - 1) * limit,
+      take: limit
+    })
+  }
+
+  async findByWord(word: string) {
+    return this.words.findOneBy({ word })
+  }
+
+  async insert(data: Pick<CensorWord, 'word' | 'isAllowed'>) {
+    await this.words.insert(data)
+    return this.findByWord(data.word)
+  }
+
+  async remove(word: string) {
+    await this.words.delete({ word })
+  }
 }

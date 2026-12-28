@@ -98,4 +98,7 @@ docker compose up --build
 | GET | /transactions/:id/attachments | รายการไฟล์แนบ (paginated) |
 | GET | /attachments/:id/file | เปิดดูรูปแนบ |
 | DELETE | /attachments/:id | ลบรูปแนบ |
+| GET | /censor-words | รายการคำหยาบ (paginated) |
+| POST | /censor-words | เพิ่มคำหยาบ (body: word, isAllowed) |
+| DELETE | /censor-words/:word | ลบคำหยาบ |
 

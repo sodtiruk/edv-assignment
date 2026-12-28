@@ -4,6 +4,7 @@ import { accountRoutes } from './modules/account/account.routes.ts';
 import { categoryRoutes } from './modules/category/category.routes.ts';
 import { transactionRoutes } from './modules/transaction/transaction.routes.ts';
 import { attachmentRoutes } from './modules/attachment/attachment.routes.ts';
+import { censorWordRoutes } from './modules/censor/censor.routes.ts';
 import errorHandler from './plugins/error-handler.ts';
 import db from './plugins/db.ts';
 import jwt from './plugins/jwt.ts';
@@ -24,6 +25,7 @@ export function buildApp() {
   app.register(transactionRoutes, { prefix: '/transactions' });
   app.register(categoryRoutes, { prefix: '/categories' });
   app.register(attachmentRoutes);
+  app.register(censorWordRoutes, { prefix: '/censor-words' });
 
   return app
 }
