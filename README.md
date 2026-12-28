@@ -39,6 +39,12 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 - Error handler กลาง
 - Seed data คำหยาบใน `db/init.sql` (ตาราง `censor_words`)
 
+## สิ่งที่จะพัฒนาต่อ
+
+- Refresh token / logout และ revoke token
+- Export รายงาน (CSV/PDF)
+
+
 ## โครงสร้างหลัก
 
 ```
