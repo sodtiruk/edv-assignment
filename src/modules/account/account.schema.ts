@@ -11,7 +11,6 @@ export const AccountResponse = Type.Object({
   id: Type.String(),
   name: Type.String(),
   openingBalance: Type.Number(),
-  isActive: Type.Boolean(),
   createdAt: Type.String({ format: 'date-time' })
 })
 

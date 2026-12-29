@@ -1,5 +1,5 @@
 import type { Cradle } from "@fastify/awilix"
-import { AccountNameTaken, AccountNotFound } from "./account.error.ts"
+import { AccountInUse, AccountNameTaken, AccountNotFound } from "./account.error.ts"
 import type { AccountRepository } from "./account.repository.ts"
 import type { Account } from "./account.entity.ts"
 import type { AccountListResponse, AccountResponse, CreateAccountRequest } from "./account.schema.ts"
@@ -45,7 +45,12 @@ export class AccountService {
     const account = await this.accountRepository.findByIdAndUser(id, userId)
     if (!account) throw new AccountNotFound()
 
-    await this.accountRepository.deactivate(id, userId)
+    try {
+      await this.accountRepository.remove(id, userId)
+    } catch (error) {
+      if (isForeignKeyError(error)) throw new AccountInUse()
+      throw error
+    }
   }
 }
 
@@ -53,12 +58,15 @@ function isDuplicateEntry(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && (error as { code?: string }).code === 'ER_DUP_ENTRY'
 }
 
+function isForeignKeyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && (error as { code?: string }).code === 'ER_ROW_IS_REFERENCED_2'
+}
+
 function toResponse(account: Account): AccountResponse {
   return {
     id: String(account.id),
     name: account.name,
     openingBalance: Number(account.openingBalance),
-    isActive: account.isActive,
     createdAt: new Date(account.createdAt).toISOString()
   }
 }

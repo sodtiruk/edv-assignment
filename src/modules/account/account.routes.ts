@@ -19,7 +19,7 @@ export const accountRoutes: FastifyPluginAsyncTypebox = async (app) => {
     schema: { body: CreateAccountRequest, response: { 201: AccountResponse } }
   }, controller.create);
 
-  // ปิดบัญชี (soft delete ด้วย is_active = false)
+  // ลบบัญชี (hard delete)
   app.delete('/:id', {
     onRequest: [app.authenticate],
     schema: { params: AccountParams }

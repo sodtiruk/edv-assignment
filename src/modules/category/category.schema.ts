@@ -13,7 +13,6 @@ export const CategoryResponse = Type.Object({
   id: Type.String(),
   name: Type.String(),
   type: CategoryTypeSchema,
-  isActive: Type.Boolean(),
   createdAt: Type.String({ format: 'date-time' })
 })
 

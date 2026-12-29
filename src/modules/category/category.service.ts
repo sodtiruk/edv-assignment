@@ -1,5 +1,5 @@
 import type { Cradle } from "@fastify/awilix"
-import { CategoryNameTaken, CategoryNotFound } from "./category.error.ts"
+import { CategoryInUse, CategoryNameTaken, CategoryNotFound } from "./category.error.ts"
 import type { CategoryRepository } from "./category.repository.ts"
 import type { Category } from "./category.entity.ts"
 import type { CategoryListResponse, CategoryResponse, CreateCategoryRequest } from "./category.schema.ts"
@@ -41,7 +41,12 @@ export class CategoryService {
     const category = await this.categoryRepository.findByIdAndUser(id, userId)
     if (!category) throw new CategoryNotFound()
 
-    await this.categoryRepository.deactivate(id, userId)
+    try {
+      await this.categoryRepository.remove(id, userId)
+    } catch (error) {
+      if (isForeignKeyError(error)) throw new CategoryInUse()
+      throw error
+    }
   }
 }
 
@@ -49,12 +54,15 @@ function isDuplicateEntry(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && (error as { code?: string }).code === 'ER_DUP_ENTRY'
 }
 
+function isForeignKeyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && (error as { code?: string }).code === 'ER_ROW_IS_REFERENCED_2'
+}
+
 function toResponse(category: Category): CategoryResponse {
   return {
     id: String(category.id),
     name: category.name,
     type: category.type,
-    isActive: category.isActive,
     createdAt: new Date(category.createdAt).toISOString()
   }
 }

@@ -19,7 +19,7 @@ export const categoryRoutes: FastifyPluginAsyncTypebox = async (app) => {
     schema: { body: CreateCategoryRequest, response: { 201: CategoryResponse } }
   }, controller.create);
 
-  // ลบประเภท (soft delete ด้วย is_active = false)
+  // ลบประเภท (hard delete)
   app.delete('/:id', {
     onRequest: [app.authenticate],
     schema: { params: CategoryParams }

@@ -32,7 +32,7 @@ export class CategoryRepository {
     return this.findByIdAndUser(id, data.userId)
   }
 
-  async deactivate(id: string, userId: string) {
-    await this.categories.update({ id, userId }, { isActive: false })
+  async remove(id: string, userId: string) {
+    await this.categories.delete({ id, userId })
   }
 }

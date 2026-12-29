@@ -20,7 +20,7 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 - **Layered architecture**: route → controller → service → repository → database
 - **Dependency Injection**: ใช้ awilix ผ่าน `@fastify/awilix` ลงทะเบียนแบบ singleton ใน plugin `src/plugins/container.ts`
 - **Validation**: ใช้ TypeBox schema ผ่าน `@fastify/type-provider-typebox`
-- **Soft delete**: account และ category ลบแบบ soft (is_active = false); transaction ลบแบบ hard delete
+- **Delete**: account, category และ transaction ลบแบบ hard delete
 - **Pagination**: list endpoint รองรับ `page` (default 1) และ `limit` (default 10), ตอบ `{ data, total, page, limit }`
 - **Ownership check**: transaction ตรวจว่า account และ category เป็นของผู้ใช้ก่อนสร้าง
 - **Seed data**: เมื่อ register สำเร็จ จะสร้าง category พื้นฐาน 5 รายการให้ผู้ใช้ใหม่
@@ -28,8 +28,8 @@ REST API สำหรับจัดการบัญชีผู้ใช้ �
 ## สิ่งที่พัฒนาแล้ว
 
 - Module authen: register, login, /me
-- Module account: GET list (paginated), POST create, DELETE soft delete
-- Module category: GET list (paginated), POST create, DELETE soft delete
+- Module account: GET list (paginated), POST create, DELETE hard delete
+- Module category: GET list (paginated), POST create, DELETE hard delete
 - Module transaction: GET list (paginated), POST create (ownership check, censor note), DELETE hard delete
 - Module censor: โหลดคำหยาบจากตาราง `censor_words` และเซ็นเซอร์ note ตอนสร้าง transaction
 - Module attachment: อัปโหลด/ดู/ลบรูปแนบของ transaction (เก็บไฟล์ในโฟลเดอร์ `uploads/`)
@@ -94,10 +94,10 @@ docker compose up --build
 | GET | /authen/me | ข้อมูลผู้ใช้ |
 | GET | /accounts | รายการบัญชี (paginated) |
 | POST | /accounts | สร้างบัญชี |
-| DELETE | /accounts/:id | ปิดบัญชี (soft delete) |
+| DELETE | /accounts/:id | ลบบัญชี |
 | GET | /categories | รายการประเภท (paginated) |
 | POST | /categories | สร้างประเภท |
-| DELETE | /categories/:id | ปิดประเภท (soft delete) |
+| DELETE | /categories/:id | ลบประเภท |
 | GET | /transactions | รายการธุรกรรม (paginated) |
 | POST | /transactions | สร้างธุรกรรม |
 | GET | /transactions/summary | สรุปรายรับ/รายจ่าย (query: year, month, category_id, account_id) |

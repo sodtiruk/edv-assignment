@@ -32,7 +32,7 @@ export class AccountRepository {
     return this.findByIdAndUser(id, data.userId)
   }
 
-  async deactivate(id: string, userId: string) {
-    await this.accounts.update({ id, userId }, { isActive: false })
+  async remove(id: string, userId: string) {
+    await this.accounts.delete({ id, userId })
   }
 }
