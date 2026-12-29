@@ -13,6 +13,18 @@ export const transactionRoutes: FastifyPluginAsyncTypebox = async (app) => {
     schema: { querystring: SummaryQuery, response: { 200: SummaryResponse } }
   }, controller.summary);
 
+  // export สรุปรายรับ/รายจ่ายเป็น CSV
+  app.get('/summary/export/csv', {
+    onRequest: [app.authenticate],
+    schema: { querystring: SummaryQuery }
+  }, controller.exportCsv);
+
+  // export สรุปรายรับ/รายจ่ายเป็น Excel (.xlsx)
+  app.get('/summary/export/xlsx', {
+    onRequest: [app.authenticate],
+    schema: { querystring: SummaryQuery }
+  }, controller.exportXlsx);
+
   // ดู transactions ทั้งหมดของผู้ใช้ที่ล็อกอินอยู่ (paginated)
   app.get('/', {
     onRequest: [app.authenticate],

@@ -8,6 +8,7 @@ import type { CategoryRepository } from "../category/category.repository.ts"
 import type { CensorWordRepository } from "../censor/censor.repository.ts"
 import type { Transaction } from "./transaction.entity.ts"
 import type { TransactionListResponse, TransactionResponse, CreateTransactionRequest, SummaryQuery, SummaryResponse } from "./transaction.schema.ts"
+import ExcelJS from 'exceljs'
 
 export class TransactionService {
 
@@ -153,6 +154,86 @@ export class TransactionService {
       by_account
     }
   }
+
+  async exportSummaryCsv(
+    userId: string,
+    query: SummaryQuery
+  ): Promise<{ filename: string; content: string }> {
+    const result = await this.summary(userId, query)
+    const filename = `summary-${result.period.start}-${result.period.end}.csv`
+    return { filename, content: toCsv(result) }
+  }
+
+  async exportSummaryXlsx(
+    userId: string,
+    query: SummaryQuery
+  ): Promise<{ filename: string; buffer: ExcelJS.Buffer }> {
+    const result = await this.summary(userId, query)
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Summary')
+
+    sheet.addRow(['Period Start', 'Period End'])
+    sheet.addRow([result.period.start, result.period.end])
+    sheet.addRow([])
+    sheet.addRow(['Filters'])
+    sheet.addRow(['Category ID', 'Account ID'])
+    sheet.addRow([result.filters.category_id, result.filters.account_id])
+    sheet.addRow([])
+    sheet.addRow(['Totals'])
+    sheet.addRow(['Income', 'Expense', 'Net'])
+    sheet.addRow([result.totals.income, result.totals.expense, result.totals.net])
+    sheet.addRow([])
+    sheet.addRow(['By Category'])
+    sheet.addRow(['Category ID', 'Name', 'Type', 'Total'])
+    for (const item of result.by_category) {
+      sheet.addRow([item.category_id, item.name, item.type, item.total])
+    }
+    sheet.addRow([])
+    sheet.addRow(['By Account'])
+    sheet.addRow(['Account ID', 'Name', 'Income', 'Expense'])
+    for (const item of result.by_account) {
+      sheet.addRow([item.account_id, item.name, item.income, item.expense])
+    }
+
+    const buffer = await workbook.xlsx.writeBuffer()
+    const filename = `summary-${result.period.start}-${result.period.end}.xlsx`
+    return { filename, buffer }
+  }
+}
+
+function csvEscape(value: unknown): string {
+  const text = String(value ?? '')
+  if (/[",\n\r]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`
+  }
+  return text
+}
+
+function toCsv(summary: SummaryResponse): string {
+  const lines: string[] = []
+  lines.push('Period Start,Period End')
+  lines.push(`${csvEscape(summary.period.start)},${csvEscape(summary.period.end)}`)
+  lines.push('')
+  lines.push('Filters')
+  lines.push('Category ID,Account ID')
+  lines.push(`${csvEscape(summary.filters.category_id)},${csvEscape(summary.filters.account_id)}`)
+  lines.push('')
+  lines.push('Totals')
+  lines.push('Income,Expense,Net')
+  lines.push(`${csvEscape(summary.totals.income)},${csvEscape(summary.totals.expense)},${csvEscape(summary.totals.net)}`)
+  lines.push('')
+  lines.push('By Category')
+  lines.push('Category ID,Name,Type,Total')
+  for (const item of summary.by_category) {
+    lines.push(`${csvEscape(item.category_id)},${csvEscape(item.name)},${csvEscape(item.type)},${csvEscape(item.total)}`)
+  }
+  lines.push('')
+  lines.push('By Account')
+  lines.push('Account ID,Name,Income,Expense')
+  for (const item of summary.by_account) {
+    lines.push(`${csvEscape(item.account_id)},${csvEscape(item.name)},${csvEscape(item.income)},${csvEscape(item.expense)}`)
+  }
+  return '\uFEFF' + lines.join('\r\n') + '\r\n'
 }
 
 function toResponse(transaction: Transaction): TransactionResponse {

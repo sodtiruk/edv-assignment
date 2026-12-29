@@ -47,4 +47,26 @@ export class TransactionController {
     return reply.code(200).send(result)
   }
 
+  exportCsv = async (
+    request: FastifyRequest<{ Querystring: SummaryQuery }>,
+    reply: FastifyReply
+  ) => {
+    const userId = request.user.sub
+    const { filename, content } = await this.transactionService.exportSummaryCsv(userId, request.query)
+    reply.header('Content-Type', 'text/csv; charset=utf-8')
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`)
+    return reply.code(200).send(content)
+  }
+
+  exportXlsx = async (
+    request: FastifyRequest<{ Querystring: SummaryQuery }>,
+    reply: FastifyReply
+  ) => {
+    const userId = request.user.sub
+    const { filename, buffer } = await this.transactionService.exportSummaryXlsx(userId, request.query)
+    reply.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`)
+    return reply.code(200).send(buffer)
+  }
+
 }

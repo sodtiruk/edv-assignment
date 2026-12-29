@@ -101,6 +101,8 @@ docker compose up --build
 | GET | /transactions | รายการธุรกรรม (paginated) |
 | POST | /transactions | สร้างธุรกรรม |
 | GET | /transactions/summary | สรุปรายรับ/รายจ่าย (query: year, month, category_id, account_id) |
+| GET | /transactions/summary/export/csv | export สรุปเป็น CSV (query: year, month, category_id, account_id) |
+| GET | /transactions/summary/export/xlsx | export สรุปเป็น Excel (.xlsx) |
 | DELETE | /transactions/:id | ลบธุรกรรม |
 | POST | /transactions/:id/attachments | อัปโหลดรูปแนบ (multipart/form-data, field `file`, JPEG/PNG, สูงสุด 5MB) |
 | GET | /transactions/:id/attachments | รายการไฟล์แนบ (paginated) |
